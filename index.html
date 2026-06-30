@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploring Out Loud — Technical Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ── Tokens ── */
+:root {
+  --ink:    #0e0e12;
+  --bg:     #f5f2ed;
+  --card:   #ffffff;
+  --accent: #5129ff;
+  --accent2:#ff6b35;
+  --muted:  #6b6b7a;
+  --border: #e2dfd8;
+  --code-bg:#1a1a2a;
+  --code-tx:#a5b4fc;
+  --r: 12px;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body:    'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── Layout ── */
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 28px 80px; }
+
+/* ── Cover ── */
+.cover {
+  background: var(--ink);
+  color: #fff;
+  padding: 64px 28px 56px;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 80% 0%, rgba(81,41,255,.45) 0%, transparent 65%),
+              radial-gradient(ellipse at 10% 100%, rgba(255,107,53,.25) 0%, transparent 55%);
+  pointer-events: none;
+}
+.cover-inner { max-width: 900px; margin: 0 auto; position: relative; }
+.cover-eyebrow {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 18px;
+}
+.cover h1 {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  margin-bottom: 20px;
+}
+.cover h1 span { color: #a78bfa; }
+.cover-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.cover-meta-item { font-size: 13px; color: rgba(255,255,255,.55); }
+.cover-meta-item strong { display: block; color: #fff; font-weight: 600; margin-bottom: 2px; }
+
+/* ── TOC ── */
+.toc {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 28px 32px;
+  margin: 36px 0;
+}
+.toc-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 32px; }
+.toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 13.5px;
+  padding: 5px 0;
+  border-bottom: 1px solid transparent;
+  transition: color .15s;
+}
+.toc a:hover { color: var(--accent); }
+.toc a .toc-num { font-size: 11px; color: var(--accent); font-weight: 700; font-family: var(--font-display); min-width: 20px; }
+
+/* ── Section ── */
+.section { margin-top: 56px; }
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.section-num {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent);
+  background: rgba(81,41,255,.08);
+  border-radius: 6px;
+  padding: 4px 8px;
+  letter-spacing: .05em;
+  flex-shrink: 0;
+}
+.section h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px 26px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* ── File cards ── */
+.file-grid { display: grid; gap: 12px; }
+.file-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 16px;
+  align-items: start;
+}
+.file-card .file-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: var(--font-display);
+  margin-top: 2px;
+}
+.file-card .file-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.file-card .file-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.icon-purple { background: rgba(81,41,255,.1); color: var(--accent); }
+.icon-orange { background: rgba(255,107,53,.1); color: var(--accent2); }
+.icon-green  { background: rgba(16,185,129,.1); color: #059669; }
+.icon-blue   { background: rgba(59,130,246,.1); color: #2563eb; }
+.icon-yellow { background: rgba(245,158,11,.1); color: #d97706; }
+.icon-pink   { background: rgba(236,72,153,.1); color: #db2777; }
+.icon-gray   { background: rgba(107,114,128,.1); color: #4b5563; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--border); margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card); }
+thead { background: var(--ink); color: #fff; }
+thead th {
+  padding: 11px 16px;
+  text-align: left;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+tbody td { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(81,41,255,.02); }
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: rgba(81,41,255,.07);
+  color: var(--accent);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ── Callouts ── */
+.callout {
+  border-radius: var(--r);
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.callout.warn  { background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.25); }
+.callout.info  { background: rgba(81,41,255,.06);  border: 1px solid rgba(81,41,255,.18); }
+.callout.good  { background: rgba(16,185,129,.07); border: 1px solid rgba(16,185,129,.2); }
+.callout.warn  .callout-icon { color: #d97706; }
+.callout.info  .callout-icon { color: var(--accent); }
+.callout.good  .callout-icon { color: #059669; }
+
+/* ── Workflow ── */
+.workflow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+.workflow-step {
+  flex: 1;
+  min-width: 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 16px 14px 14px;
+  position: relative;
+  text-align: center;
+}
+.workflow-step:first-child { border-radius: var(--r) 0 0 var(--r); }
+.workflow-step:last-child  { border-radius: 0 var(--r) var(--r) 0; }
+.workflow-step + .workflow-step { border-left: none; }
+.workflow-step.active { background: rgba(81,41,255,.06); border-color: rgba(81,41,255,.3); }
+.workflow-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+}
+.badge-draft    { background: #f3f4f6; color: #6b7280; }
+.badge-seo      { background: #fef3c7; color: #92400e; }
+.badge-pending  { background: #dbeafe; color: #1e40af; }
+.badge-future   { background: #ede9fe; color: #5b21b6; }
+.badge-publish  { background: #d1fae5; color: #065f46; }
+.workflow-label { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.workflow-arrow {
+  display: flex; align-items: center; padding: 0 2px;
+  color: var(--accent); font-size: 18px; flex-shrink: 0;
+}
+
+/* ── Capability grid ── */
+.cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.cap-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+}
+.cap-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.cap-who { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+.cap-desc { font-size: 13px; color: var(--ink); line-height: 1.5; }
+
+/* ── Editor flow ── */
+.flow-steps { display: flex; flex-direction: column; gap: 0; }
+.flow-step {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  position: relative;
+  padding-bottom: 24px;
+}
+.flow-step:last-child { padding-bottom: 0; }
+.flow-step::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 38px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.flow-step:last-child::before { display: none; }
+.flow-dot {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.flow-content { padding-top: 6px; }
+.flow-content strong { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.flow-content p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+p { margin: 10px 0; }
+ul { padding-left: 18px; margin: 10px 0; }
+li { margin-bottom: 6px; font-size: 14px; line-height: 1.6; }
+h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin: 20px 0 10px; }
+h4 { font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+
+@media (max-width: 600px) {
+  .toc-grid { grid-template-columns: 1fr; }
+  .cap-grid  { grid-template-columns: 1fr; }
+  .cover-meta { flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-eyebrow">Developer Handoff Document</div>
+    <h1>Exploring Out Loud<br><span>Technical Brief</span></h1>
+    <p style="color:rgba(255,255,255,.6);font-size:15px;max-width:540px;margin-top:12px;">A full walkthrough of the site's architecture, content system, custom editors, ACF fields, REST API, and everything the developer needs to know before building membership functionality.</p>
+    <div class="cover-meta">
+      <div class="cover-meta-item"><strong>Prepared</strong>June 30, 2026</div>
+      <div class="cover-meta-item"><strong>Theme</strong>Flatsome + exploring-child</div>
+      <div class="cover-meta-item"><strong>Source reviewed</strong>Full child theme + all editor files + ACF export</div>
+      <div class="cover-meta-item"><strong>Fonts used on site</strong>Syne + DM Sans (same as this doc)</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <div class="toc-grid">
+      <a href="#s1"><span class="toc-num">01</span> Stack</a>
+      <a href="#s2"><span class="toc-num">02</span> Post Types &amp; Taxonomies</a>
+      <a href="#s3"><span class="toc-num">03</span> URL &amp; Routing System</a>
+      <a href="#s4"><span class="toc-num">04</span> How the Editors Work</a>
+      <a href="#s5"><span class="toc-num">05</span> XOL Publish System</a>
+      <a href="#s6"><span class="toc-num">06</span> Content Workflow</a>
+      <a href="#s7"><span class="toc-num">07</span> ACF Field Groups</a>
+      <a href="#s8"><span class="toc-num">08</span> REST API Endpoints</a>
+      <a href="#s9"><span class="toc-num">09</span> Image Upload System</a>
+      <a href="#s10"><span class="toc-num">10</span> Custom File Guide</a>
+      <a href="#s11"><span class="toc-num">11</span> User Capabilities</a>
+      <a href="#s12"><span class="toc-num">12</span> Membership — What to Build</a>
+    </div>
+  </div>
+
+  <!-- 01 STACK -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <h2>Stack</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>Technology</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>CMS</td><td>WordPress</td><td>Standard WP install</td></tr>
+          <tr><td>Theme</td><td>Flatsome (parent) + <code>exploring-child</code></td><td>All custom code lives in the child theme</td></tr>
+          <tr><td>Post Types &amp; Taxonomies</td><td>ACF Pro 6.1+</td><td>Registered via ACF UI — not in PHP code. Exported in the JSON file.</td></tr>
+          <tr><td>Custom Fields</td><td>Advanced Custom Fields Pro</td><td>Required — everything breaks without it</td></tr>
+          <tr><td>SEO</td><td>Rank Math</td><td>Several tests disabled in <code>functions.php</code></td></tr>
+          <tr><td>Maps</td><td>Google Maps JS API v3</td><td>Advanced Markers (<code>libraries=marker</code>) — API key in wp-config or admin option</td></tr>
+          <tr><td>E-commerce</td><td>WooCommerce</td><td>Active — gear shop, product tags extended with thumbnails</td></tr>
+          <tr><td>Content Hub</td><td><code>eol-k2-hub.php</code></td><td>Active as a standalone plugin (has Plugin Name header)</td></tr>
+          <tr><td>Fonts</td><td>Syne + DM Sans</td><td>Google Fonts — loaded in editors and hub</td></tr>
+          <tr><td>Icons</td><td>Font Awesome 6.5 Solid</td><td>CDN — used throughout editors, archive, and single templates</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 02 POST TYPES -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <h2>Post Types &amp; Taxonomies</h2>
+    </div>
+
+    <div class="callout good">
+      <div class="callout-icon">✓</div>
+      <div>All post types and taxonomies are <strong>registered by ACF Pro</strong> (version 6.1+ feature) — not in PHP code. They live in the ACF export JSON and are managed through the ACF UI. No separate plugin needed.</div>
+    </div>
+
+    <h4>Post Types</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Post Type</th><th>Slug</th><th>URL Pattern</th><th>Archive</th></tr></thead>
+        <tbody>
+          <tr><td>Adventure</td><td><code>adventure</code></td><td><code>/{country}/{state}/{slug}/</code> e.g. <code>/us/co/silverton-trail/</code></td><td><code>archive-adventure.php</code></td></tr>
+          <tr><td>Place</td><td><code>place</code></td><td><code>/place/{slug}/</code></td><td><code>archive-place.php</code></td></tr>
+          <tr><td>Recipe</td><td><code>recipe</code></td><td><code>/recipe/{slug}/</code></td><td><code>archive-recipe.php</code></td></tr>
+          <tr><td>Collection / Roadtrip</td><td><code>collection</code></td><td><code>/collection/{slug}/</code> or <code>/roadtrip/{slug}/</code></td><td>Two separate archive templates</td></tr>
+          <tr><td>Guide</td><td><code>guide</code></td><td><code>/guide/{slug}/</code></td><td><code>archive-guide.php</code></td></tr>
+          <tr><td>Gear</td><td><code>gear</code></td><td><code>/gear/{slug}/</code></td><td>—</td></tr>
+          <tr><td>Campfire</td><td><code>post</code> (standard WP)</td><td>Standard blog URLs</td><td>Standard blog archive</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>Taxonomies</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Taxonomy</th><th>Slug</th><th>Type</th><th>Applies to</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Location</td><td><code>location</code></td><td>Hierarchical</td><td>Adventure</td><td>Parent = country code (us/ch/ca/mx/gb), child = state/region. Drives the custom URL structure.</td></tr>
+          <tr><td>Activity</td><td><code>activity</code></td><td>Flat</td><td>Adventure</td><td>hiking, camping, offroading, onewheel, etc.</td></tr>
+          <tr><td>Vehicle Setup</td><td><code>vehicle-setup</code></td><td>Flat</td><td>Adventure</td><td>camper van, tent, etc.</td></tr>
+          <tr><td>Environment</td><td><code>environment</code></td><td>Flat</td><td>Adventure</td><td></td></tr>
+          <tr><td>Best Season</td><td><code>best-season</code></td><td>Flat</td><td>Adventure</td><td></td></tr>
+          <tr><td>WP Category</td><td><code>category</code></td><td>Flat</td><td>Campfire posts</td><td>Specific slugs: campfire-thoughts, reflections, project-peter-pan, etc.</td></tr>
+          <tr><td>Product Category</td><td>WC built-in</td><td>Hierarchical</td><td>Gear/products</td><td></td></tr>
+          <tr><td>Product Tag</td><td>WC built-in</td><td>Flat</td><td>Gear/products</td><td>Extended with custom thumbnail images (term meta <code>thumbnail_id</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">ℹ</div>
+      <div>All adventure taxonomy term pages (activity, vehicle-setup, environment, best-season, location) <strong>301-redirect</strong> to the filtered adventure archive — e.g. <code>/activity/hiking/</code> → <code>/adventures/?act=hiking</code>. They don't render their own archive templates.</div>
+    </div>
+  </div>
+
+  <!-- 03 URLS -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <h2>URL &amp; Routing System</h2>
+    </div>
+
+    <h3>Adventure URLs</h3>
+    <p>Custom rewrite rules in <code>functions.php</code> map <code>/{country}/{state}/{slug}/</code> → <code>?post_type=adventure&amp;name={slug}</code>. Only fires for a whitelisted set of country codes: <code>us</code>, <code>ch</code>, <code>ca</code>, <code>mx</code>, <code>gb</code>. Only published adventures get the custom URL — drafts and previews fall back to standard WP preview URLs.</p>
+
+    <h3>Collection vs. Roadtrip split</h3>
+    <p>Both are the <code>collection</code> CPT, split by the ACF field <code>collection_type</code> (value: <code>collection</code> or <code>roadtrip</code>). The <code>post_type_link</code> filter rewrites the permalink to either <code>/collection/{slug}/</code> or <code>/roadtrip/{slug}/</code> accordingly. A separate rewrite rule handles <code>/roadtrip/{slug}/</code> → <code>?post_type=collection&amp;name={slug}</code>.</p>
+
+    <h3>Editor pages</h3>
+    <p>Each editor is a regular WordPress page with a specific slug. The editor PHP file hooks into <code>template_redirect</code>, detects the URL, and takes over rendering completely. All editors share the same routing pattern.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>URL slug</th><th>Editor file</th></tr></thead>
+        <tbody>
+          <tr><td><code>/adventure-editor/</code></td><td><code>eol-adventure-editor.php</code></td></tr>
+          <tr><td><code>/place-editor/</code></td><td><code>eol-place-editor.php</code></td></tr>
+          <tr><td><code>/recipe-editor/</code></td><td><code>eol-recipe-editor.php</code></td></tr>
+          <tr><td><code>/campfire-editor/</code></td><td><code>eol-campfire-editor.php</code></td></tr>
+          <tr><td><code>/guide-editor/</code></td><td><code>eol-guide-editor.php</code></td></tr>
+          <tr><td><code>/gear-editor/</code></td><td><code>eol-gear-editor.php</code></td></tr>
+          <tr><td><code>/collection-editor/</code></td><td><code>eol-collection-editor.php</code></td></tr>
+          <tr><td><code>/xol-hub/</code></td><td><code>eol-k2-hub.php</code> (custom rewrite rule, not a page)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 04 EDITORS -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <h2>How the Editors Work</h2>
+    </div>
+
+    <p>Every editor — Adventure, Place, Recipe, Campfire, Guide, Gear, Collection — follows the <strong>exact same architecture</strong>. They are custom single-page PHP/JS apps served on the front end. WordPress admin is not used for content creation at all.</p>
+
+    <div class="flow-steps" style="margin-top:28px;">
+      <div class="flow-step">
+        <div class="flow-dot">1</div>
+        <div class="flow-content">
+          <strong>Routing &amp; Shell</strong>
+          <p>The editor page is a normal WP page with a specific slug. The editor PHP file hooks into <code>template_redirect</code>, detects its URL, and completely takes over rendering — no <code>get_header()</code>, no Flatsome layout. What loads is a fully custom HTML page: topbar, form area, all styled by <code>xol-editor.css</code>.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">2</div>
+        <div class="flow-content">
+          <strong>Page Load — Zero extra REST calls</strong>
+          <p>PHP inlines taxonomy terms, type lists, and field choices directly into the <code>&lt;script&gt;</code> block as a <code>STATE</code> object. For an existing post (<code>?post_id=123</code>) the editor immediately fires <code>GET /wp-json/eol/v1/{type}/123</code> to hydrate the form with saved data. For <code>?post_id=new</code> it starts with an empty STATE.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">3</div>
+        <div class="flow-content">
+          <strong>Editing — In-memory only</strong>
+          <p>Completely JS-driven. Every input change calls an updater function (e.g. <code>ssUpd(idx, 'field_name', value)</code>) that writes to an in-memory STATE object. <strong>Nothing touches the server until the user clicks Save. There is no autosave.</strong></p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">4</div>
+        <div class="flow-content">
+          <strong>Images — Uploaded immediately on select</strong>
+          <p>Images upload before the main save via <code>POST /wp-json/eol/v1/upload/{context}</code>. The custom pipeline resizes, compresses, and converts PNGs to JPEG server-side, targeting under 350KB. Returns <code>{id, url}</code> which gets written into STATE. By the time main save fires, the URL is already a valid WP attachment URL.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">5</div>
+        <div class="flow-content">
+          <strong>Save — Full STATE serialized and sent</strong>
+          <p>Save button fires <code>POST /wp-json/eol/v1/{type}/save</code> with the full STATE as JSON. PHP handler sanitizes every field individually (<code>sanitize_text_field</code>, <code>wp_kses_post</code>, <code>esc_url_raw</code>, etc.), then calls <code>update_field()</code> (ACF) and <code>wp_update_post()</code>. Returns <code>{success, post_id, permalink}</code>.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-dot">6</div>
+        <div class="flow-content">
+          <strong>Gallery blocks (Adventure story only)</strong>
+          <p>The rich text toolbar inserts <code>&lt;div class="eol-gallery eol-gallery-{1|2|3}"&gt;</code> with <code>&lt;img&gt;</code> children directly as raw HTML. On save, any whitespace/newlines inside gallery divs are stripped to prevent <code>wpautop</code> from converting them to <code>&lt;br&gt;</code> grid items on the front end.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05 PUBLISH -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <h2>XOL Publish System</h2>
+    </div>
+
+    <p>The publish system is split across three files. Each owns a distinct piece.</p>
+
+    <div class="card" style="margin-top:20px;">
+      <div class="card-title">functions.php</div>
+      <ul>
+        <li><strong>Grants the <code>xol_publish</code> capability</strong> — via a <code>user_has_cap</code> filter. Administrators only. This is where the capability is defined.</li>
+        <li><strong>Handles one-click email action links</strong> — an <code>init</code> hook watches for <code>?xol_action=publish&amp;post_id=X&amp;token=Y</code> in the URL, validates the token, updates post status, and shows a confirmation page.</li>
+        <li>Token = <code>wp_hash('xol_action_' . post_id . '_' . post_modified)</code> — auto-expires whenever the post is saved (the modified date changes).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">xol-workflow-notifications.php</div>
+      <ul>
+        <li><strong>Sends all workflow emails</strong> via <code>transition_post_status</code> hooks (3 steps — see §6).</li>
+        <li><strong>Generates the one-click action URLs</strong> with the token that <code>functions.php</code> then validates.</li>
+        <li><strong>WP Admin settings page</strong> (Admin → XOL Workflow) — configure which email addresses get notified at each step. Comma-separate for multiple recipients.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Each editor PHP file (adventure, place, recipe, etc.)</div>
+      <ul>
+        <li>Checks <code>current_user_can('xol_publish')</code> to <strong>show or hide the Publish button</strong> in the editor UI.</li>
+        <li>Non-admins only see Save (→ draft) and "Mark Ready" (→ pending / ready_for_seo).</li>
+        <li><code>eol-upload.js</code> gets <code>window.XOL_IS_ADMIN = true/false</code> injected via <code>wp_add_inline_script</code> based on the same capability — the editor JS uses this to conditionally render publish controls.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 06 WORKFLOW -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <h2>Content Workflow</h2>
+    </div>
+
+    <div class="workflow">
+      <div class="workflow-step">
+        <div class="workflow-badge badge-draft">Draft</div>
+        <div class="workflow-label">Work in progress. Editor saving. Not visible publicly.</div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-step active">
+        <div class="workflow-badge badge-seo">SEO Review</div>
+        <div class="workflow-label">Ronnie notified by email with preview link + "move to draft" button.</div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-step active">
+        <div class="workflow-badge badge-pending">Ready</div>
+        <div class="workflow-label">Isaac notified with one-click Publish + Schedule buttons in email.</div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-step">
+        <div class="workflow-badge badge-future">Scheduled</div>
+        <div class="workflow-label">Goes live at set date. Confirmation email sent.</div>
+      </div>
+      <div class="workflow-arrow">→</div>
+      <div class="workflow-step">
+        <div class="workflow-badge badge-publish">Published</div>
+        <div class="workflow-label">Live. Confirmation email sent.</div>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:16px;">
+      <div class="callout-icon">ℹ</div>
+      <div><code>ready_for_seo</code> is a custom post status registered in <code>functions.php</code>. It's non-public but previews are accessible to logged-in users with <code>edit_posts</code>. When an adventure is published, all linked places that have a title, place_type, and at least one geo point are <strong>automatically published</strong> too (linked via <code>_eol_linked_places</code> post meta).</div>
+    </div>
+  </div>
+
+  <!-- 07 ACF -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <div class="section-num">07</div>
+      <h2>ACF Field Groups</h2>
+    </div>
+
+    <h3>Adventure</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>ACF Name</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>City</td><td><code>city</code></td><td>text</td><td></td></tr>
+        <tr><td>Excerpt</td><td><code>adventure_excerpt</code></td><td>textarea</td><td>Used on archive cards + homepage shortcode</td></tr>
+        <tr><td>Area Descriptor</td><td><code>area_descriptor</code></td><td>text</td><td></td></tr>
+        <tr><td>Hero Banner</td><td><code>hero_banner</code></td><td>image</td><td>1920×565px</td></tr>
+        <tr><td>Main Video URL</td><td><code>main_video_url</code></td><td>url</td><td>YouTube, auto-converted to embed URL</td></tr>
+        <tr><td>Duration</td><td><code>duration</code></td><td>number</td><td>Days</td></tr>
+        <tr><td>Vehicle/Setup</td><td><code>vehicle_setup</code></td><td>taxonomy</td><td><code>vehicle-setup</code> taxonomy</td></tr>
+        <tr><td>Activities</td><td><code>activities</code></td><td>taxonomy</td><td><code>activity</code> taxonomy</td></tr>
+        <tr><td>Environment</td><td><code>environment</code></td><td>taxonomy</td><td></td></tr>
+        <tr><td>Best Season</td><td><code>best_season</code></td><td>taxonomy</td><td></td></tr>
+        <tr><td>Family Friendly</td><td><code>family_friendly</code></td><td>true/false</td><td></td></tr>
+        <tr><td>GPX File</td><td><code>gpx_file</code></td><td>file</td><td></td></tr>
+        <tr><td>Story Sections</td><td><code>story_sections</code></td><td>repeater</td><td>See sub-fields below</td></tr>
+        <tr><td>FAQ</td><td><code>faq</code></td><td>repeater</td><td><code>question</code> (text) + <code>answer</code> (textarea)</td></tr>
+        <tr><td>Target Post Date</td><td><code>target_post_date</code></td><td>date_picker</td><td>Hub sorting, email scheduling</td></tr>
+        <tr><td>Adventure People</td><td><code>adventure_people</code></td><td>select</td><td>Companion field</td></tr>
+      </tbody>
+    </table></div>
+
+    <h4>Story Section sub-fields</h4>
+    <div class="callout warn">
+      <div class="callout-icon">⚠</div>
+      <div>Two fields don't match their ACF type: <code>section_activities</code> is typed as <code>text</code> in ACF but the editor writes an array of term IDs. <code>section_geo_points</code> is <strong>not in the ACF export at all</strong> — it's built and read entirely through the adventure editor's save handler.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sub-field</th><th>ACF Name</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Place</td><td><code>section_place</code></td><td>post_object</td><td>Links to <code>place</code> CPT — pulls amenity data, type, geo</td></tr>
+        <tr><td>Recipe</td><td><code>section_recipe</code></td><td>post_object</td><td>Links to <code>recipe</code> CPT</td></tr>
+        <tr><td>Left Card Title</td><td><code>left_title</code></td><td>text</td><td>Shown in the sticky left card</td></tr>
+        <tr><td>Left Links</td><td><code>left_links</code></td><td>repeater</td><td><code>link_label</code> + <code>link_url</code></td></tr>
+        <tr><td>Right Heading</td><td><code>right_heading</code></td><td>text</td><td></td></tr>
+        <tr><td>Right Content</td><td><code>right_content</code></td><td>wysiwyg (ACF type)</td><td><strong>Editor uses its own raw-HTML textarea</strong> — not WP block editor. ACF just stores the value.</td></tr>
+        <tr><td>Section Activities</td><td><code>section_activities</code></td><td>text (ACF type)</td><td><strong>Editor stores array of term IDs</strong> — intentional mismatch</td></tr>
+        <tr><td>Section Video URL</td><td><code>section_video_url</code></td><td>url</td><td>Per-section YouTube</td></tr>
+        <tr><td>Cost</td><td><code>cost</code></td><td>text</td><td></td></tr>
+        <tr><td>Geo Points</td><td><code>section_geo_points</code></td><td>repeater (code-only)</td><td><strong>Not in ACF export.</strong> Contains: <code>geo_point</code> (lat/lng/address/place_id), <code>pin_label</code>, <code>pin_icon</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Place</h3>
+    <div class="callout info">
+      <div class="callout-icon">ℹ</div>
+      <div><code>place_types_extra</code> is <strong>not in the ACF export</strong> — it's registered programmatically in <code>eol-types.php</code> via <code>acf_add_local_field_group()</code>. Do not register it again in ACF admin.</div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>ACF Name</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Geo Points</td><td><code>geo_points</code></td><td>repeater</td><td>Sub-fields: <code>geo_point</code> (google_map), <code>pin_label</code>, <code>pin_icon</code></td></tr>
+        <tr><td>Video URL</td><td><code>place_video_url</code></td><td>url</td><td></td></tr>
+        <tr><td>Place Type (primary)</td><td><code>place_type</code></td><td>select</td><td>~60 types. Drives the map pin icon. Choices auto-synced from <code>eol-types.php</code></td></tr>
+        <tr><td>Additional Types</td><td><code>place_types_extra</code></td><td>select (multi)</td><td>Code-registered only. Used for AND filtering on archive.</td></tr>
+        <tr><td>Has Bathroom</td><td><code>has_bathroom</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Has Showers</td><td><code>has_showers</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Has Laundry</td><td><code>has_laundry</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Power Hookup</td><td><code>hookup_power</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Water Hookup</td><td><code>hookup_water</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Sewer Hookup</td><td><code>hookup_sewer</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Potable Water</td><td><code>hookup_potable</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Dump Station</td><td><code>hookup_dump</code></td><td>select</td><td>yes/no</td></tr>
+        <tr><td>Website</td><td><code>place_website</code></td><td>url</td><td></td></tr>
+        <tr><td>Phone</td><td><code>place_phone</code></td><td>text</td><td></td></tr>
+        <tr><td>Notes</td><td><code>place_notes</code></td><td>textarea</td><td></td></tr>
+        <tr><td>Verified</td><td><code>verified</code></td><td>true/false</td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Recipe</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>ACF Name</th><th>Type</th><th>Choices / Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Recipe Name</td><td><code>recipe_name</code></td><td>text</td><td></td></tr>
+        <tr><td>Description</td><td><code>recipe_description</code></td><td>textarea</td><td></td></tr>
+        <tr><td>Prep Time</td><td><code>prep_time</code></td><td>number</td><td>Minutes</td></tr>
+        <tr><td>Cook Time</td><td><code>cook_time</code></td><td>number</td><td>Minutes</td></tr>
+        <tr><td>Total Time</td><td><code>total_time</code></td><td>number</td><td>Minutes — archive filter buckets: ≤20 Quick, 21–45 Medium, 45+ Long</td></tr>
+        <tr><td>Yield</td><td><code>recipe_yield</code></td><td>text</td><td></td></tr>
+        <tr><td>Serving Size</td><td><code>serving_size</code></td><td>text</td><td></td></tr>
+        <tr><td>Cuisine</td><td><code>recipe_cuisine</code></td><td>select</td><td>75 options — uses searchable dropdown in archive filter</td></tr>
+        <tr><td>Cooking Method</td><td><code>recipe_cooking_method</code></td><td>select</td><td>Stovetop, Oven, Pizza Oven, Dutch Oven, Campfire, Embers, Grill, Campfire Grate, Cast Iron, Air Fryer, Smoker, No-Cook</td></tr>
+        <tr><td>Category</td><td><code>recipe_category</code></td><td>select</td><td>Breakfast, Salads, Main Meals, Snacks &amp; Appetizers, Desserts, Drinks</td></tr>
+        <tr><td>Dietary</td><td><code>recipe_dietary</code></td><td>select</td><td>Vegetarian, Vegan, Keto, Paleo, High Protein, Low Carb, Gluten-Free, Dairy-Free, Meat, Dairy</td></tr>
+        <tr><td>Nutrition</td><td><code>nutrition</code></td><td>group</td><td>calories, protein, carbohydrates, fat, sodium, sugar</td></tr>
+        <tr><td>Ingredients</td><td><code>recipe_ingredients</code></td><td>repeater</td><td><code>ingredient</code> (text)</td></tr>
+        <tr><td>Instructions</td><td><code>recipe_instructions</code></td><td>repeater</td><td><code>step_title</code>, <code>step_instructions</code>, <code>step_image</code></td></tr>
+        <tr><td>Notes</td><td><code>recipe_notes</code></td><td>textarea</td><td></td></tr>
+        <tr><td>Intro</td><td><code>recipe_intro</code></td><td>wysiwyg</td><td></td></tr>
+        <tr><td>Keywords</td><td><code>recipe_keywords</code></td><td>text</td><td>For JSON-LD schema</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Campfire (standard Posts)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>ACF Name</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Main Video URL</td><td><code>main_video_url</code></td><td>url</td><td>If set, featured image is suppressed — video takes priority</td></tr>
+        <tr><td>CF Entries</td><td><code>cf_entries</code></td><td>repeater</td><td>Multi-entry journal format — see sub-fields below</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:13px;color:var(--muted);">CF Entries sub-fields: <code>entry_title</code>, <code>entry_body</code> (wysiwyg), <code>entry_created</code>, <code>entry_author</code>, <code>entry_visible</code> (true/false), <code>entry_image</code>, <code>entry_video</code></p>
+
+    <h3>Collection</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Field</th><th>ACF Name</th><th>Type</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Collection Type</td><td><code>collection_type</code></td><td>select</td><td><code>collection</code> or <code>roadtrip</code> — drives URL routing and archive template</td></tr>
+        <tr><td>Description</td><td><code>collection_description</code></td><td>textarea</td><td></td></tr>
+        <tr><td>Hero Banner</td><td><code>hero_banner</code></td><td>image</td><td>1440×340px</td></tr>
+        <tr><td>Adventures</td><td><code>adventures</code></td><td>relationship</td><td>Links to <code>adventure</code> CPT</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="callout warn" style="margin-top:20px;">
+      <div class="callout-icon">⚠</div>
+      <div><strong>Guide and Gear field groups are not in the ACF export.</strong> They are registered programmatically inside <code>eol-guide-editor.php</code> and <code>eol-gear-editor.php</code> respectively. Inspect those files for the complete field list.</div>
+    </div>
+  </div>
+
+  <!-- 08 REST -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">08</div>
+      <h2>REST API Endpoints</h2>
+    </div>
+    <p>All under <code>/wp-json/eol/v1/</code> — registered in each editor's PHP file.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/adventure/{id}</code></td><td>logged in</td><td>Load adventure for editor</td></tr>
+        <tr><td>POST</td><td><code>/adventure/save</code></td><td>edit_posts</td><td>Save adventure + all sub-fields</td></tr>
+        <tr><td>GET</td><td><code>/adventures</code></td><td>edit_posts</td><td>Hub card list</td></tr>
+        <tr><td>GET</td><td><code>/place/{id}</code></td><td>edit_posts</td><td>Load place for editor</td></tr>
+        <tr><td>POST</td><td><code>/place/save</code></td><td>edit_posts</td><td>Save place</td></tr>
+        <tr><td>GET</td><td><code>/places</code></td><td>edit_posts</td><td>Hub list + archive map data</td></tr>
+        <tr><td>GET</td><td><code>/place-search</code></td><td>edit_posts</td><td>Typeahead — used in adventure editor to link places</td></tr>
+        <tr><td>GET</td><td><code>/place-check/{id}</code></td><td>edit_posts</td><td>Validate linked place completeness</td></tr>
+        <tr><td>GET</td><td><code>/recipe/{id}</code></td><td>edit_posts</td><td>Load recipe</td></tr>
+        <tr><td>POST</td><td><code>/recipe/save</code></td><td>edit_posts</td><td>Save recipe</td></tr>
+        <tr><td>GET</td><td><code>/recipes</code></td><td>edit_posts</td><td>Hub list</td></tr>
+        <tr><td>GET</td><td><code>/recipe-search</code></td><td>logged in</td><td>Typeahead — used in adventure editor to link recipes</td></tr>
+        <tr><td>GET</td><td><code>/campfire/{id}</code></td><td>edit_posts</td><td>Load campfire post</td></tr>
+        <tr><td>POST</td><td><code>/campfire/save</code></td><td>edit_posts</td><td>Save campfire post</td></tr>
+        <tr><td>GET</td><td><code>/campfires</code></td><td>edit_posts</td><td>Hub list</td></tr>
+        <tr><td>GET</td><td><code>/guide/{id}</code></td><td>edit_posts</td><td>Load guide</td></tr>
+        <tr><td>POST</td><td><code>/guide/save</code></td><td>edit_posts</td><td>Save guide</td></tr>
+        <tr><td>GET</td><td><code>/guides-list</code></td><td>edit_posts</td><td>Hub list</td></tr>
+        <tr><td>GET</td><td><code>/gear/{id}</code></td><td>edit_posts</td><td>Load gear item</td></tr>
+        <tr><td>POST</td><td><code>/gear/save</code></td><td>edit_posts</td><td>Save gear item</td></tr>
+        <tr><td>GET</td><td><code>/gear</code></td><td>edit_posts</td><td>Hub list</td></tr>
+        <tr><td>GET</td><td><code>/product-cats</code></td><td>edit_posts</td><td>WooCommerce categories for gear editor</td></tr>
+        <tr><td>GET</td><td><code>/product-tags</code></td><td>edit_posts</td><td>WooCommerce tags for gear editor</td></tr>
+        <tr><td>GET</td><td><code>/collection/{id}</code></td><td>edit_posts</td><td>Load collection/roadtrip</td></tr>
+        <tr><td>POST</td><td><code>/collection/save</code></td><td>edit_posts</td><td>Save collection/roadtrip</td></tr>
+        <tr><td>GET</td><td><code>/collections</code></td><td>edit_posts</td><td>Hub list — filter with <code>?type=collection</code> or <code>?type=roadtrip</code></td></tr>
+        <tr><td>GET</td><td><code>/adventure-search</code></td><td>edit_posts</td><td>Typeahead — used in collection editor</td></tr>
+        <tr><td>GET</td><td><code>/terms/{taxonomy}</code></td><td>edit_posts</td><td>Generic taxonomy term list</td></tr>
+        <tr><td>POST</td><td><code>/upload/{context}</code></td><td>upload_files</td><td>Image upload pipeline</td></tr>
+        <tr><td>POST</td><td><code>/xol/v1/publish-date</code></td><td>edit_posts</td><td>Set scheduled publish date</td></tr>
+        <tr><td>GET</td><td><code>/xol/v1/publish-date/{id}</code></td><td>edit_posts</td><td>Get scheduled publish date</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- 09 IMAGES -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">09</div>
+      <h2>Image Upload System</h2>
+    </div>
+    <p>Custom pipeline via <code>/wp-json/eol/v1/upload/{context}</code>. Completely bypasses the standard WP media flow. Big image scaling disabled globally (<code>big_image_size_threshold = false</code>) so WP never adds <code>-scaled</code> variants.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Context</th><th>Width</th><th>Height</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td><code>adventure-hero</code></td><td>1920</td><td>565</td><td>Adventure banner</td></tr>
+        <tr><td><code>adventure-inner</code></td><td>1200</td><td>675</td><td>Story section images + gallery blocks</td></tr>
+        <tr><td><code>place</code></td><td>1200</td><td>675</td><td>Place photos</td></tr>
+        <tr><td><code>recipe-hero</code></td><td>1200</td><td>675</td><td>Recipe hero</td></tr>
+        <tr><td><code>recipe-step</code></td><td>1200</td><td>675</td><td>Recipe step images</td></tr>
+        <tr><td><code>roadtrip-hero</code></td><td>1440</td><td>340</td><td>Roadtrip hero</td></tr>
+        <tr><td><code>collection-hero</code></td><td>1440</td><td>340</td><td>Collection hero</td></tr>
+        <tr><td><code>thought-hero</code></td><td>1200</td><td>675</td><td>Campfire post hero</td></tr>
+        <tr><td><code>thought-entry</code></td><td>600</td><td>400</td><td>Campfire card thumbnail</td></tr>
+        <tr><td><code>guide-hero</code></td><td>1200</td><td>675</td><td>Guide hero</td></tr>
+        <tr><td><code>guide-entry</code></td><td>600</td><td>400</td><td>Guide card thumbnail</td></tr>
+        <tr><td><code>product</code></td><td>1000</td><td>1000</td><td>WooCommerce gear images</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px;"><strong>Processing pipeline:</strong> validate (max 50MB, images only) → resize to target width (height proportional) → PNG→JPEG auto-conversion → adaptive quality compression (starts Q82, reduces by 6 until under 350KB, floor Q50) → delete WP backup original → return <code>{id, url}</code>.</p>
+  </div>
+
+  <!-- 10 FILES -->
+  <div class="section" id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Custom File Guide</h2>
+    </div>
+    <p>Everything custom lives in <code>wp-content/themes/exploring-child/</code> plus the <code>eol-k2-hub.php</code> plugin.</p>
+
+    <h4>Core</h4>
+    <div class="file-grid">
+      <div class="file-card">
+        <div class="file-icon icon-purple">fn</div>
+        <div>
+          <div class="file-name">functions.php</div>
+          <div class="file-desc">The backbone. Registers image sizes, the custom upload REST endpoints, Google Maps enqueue logic, adventure URL rewrite rules, the <code>xol_publish</code> capability grant, the one-click email action link handler, the place auto-publish trigger when an adventure goes live, the <code>[latest_adventure]</code> homepage shortcode, and Rank Math test suppressions.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-orange">ty</div>
+        <div>
+          <div class="file-name">eol-types.php</div>
+          <div class="file-desc">Single source of truth for all ~60 place types, their icons, labels, and categories. Also programmatically registers the <code>place_types_extra</code> ACF multi-select field and feeds both place type fields via <code>acf/load_field</code> filters. Add or remove a type here and it propagates everywhere automatically.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-blue">wf</div>
+        <div>
+          <div class="file-name">xol-workflow-notifications.php</div>
+          <div class="file-desc">The three-step email notification system. Hooks into <code>transition_post_status</code> and fires emails at each workflow step. Generates the one-click publish/schedule/draft action URLs with token-based auth. Also renders the WP Admin → XOL Workflow settings page where email recipients are configured.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-green">js</div>
+        <div>
+          <div class="file-name">eol-upload.js</div>
+          <div class="file-desc">Shared client-side image upload helper used by all editors. Handles file selection, uploads to the correct context REST endpoint, shows progress, and returns the attachment URL. Loaded via <code>wp_enqueue_scripts</code> on any page whose URL contains an editor slug. Gets <code>window.XOL_IS_ADMIN</code> injected based on the <code>xol_publish</code> cap.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-gray">css</div>
+        <div>
+          <div class="file-name">xol-editor.css</div>
+          <div class="file-desc">All styles for the custom editor UI and the XOL Hub. Loaded on every editor page and the hub. Contains the full design system for the editor: topbar, sidebar, form fields, cards, badges, toasts, modals, and mobile layouts.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-yellow">aj</div>
+        <div>
+          <div class="file-name">ajax-adventure-filter.php</div>
+          <div class="file-desc">Handles AJAX-based filtering on the adventure archive — processes filter requests for activities, vehicle types, environments, seasons, and location. Called by the archive-adventure.php JS filter bar.</div>
+        </div>
+      </div>
+    </div>
+
+    <h4>Plugin</h4>
+    <div class="file-grid">
+      <div class="file-card">
+        <div class="file-icon icon-purple">HB</div>
+        <div>
+          <div class="file-name">eol-k2-hub.php</div>
+          <div class="file-desc">The XOL Hub content dashboard at <code>/xol-hub/</code>. Active as a standalone WordPress plugin (has a Plugin Name header). Renders a custom SPA-style dashboard with 8 content type tabs (Adventures, Campfire, Guides, Recipes, Gear, Places, Collections, Roadtrips), filter by status, live search, sort controls, and quick-access edit/view/new buttons for every piece of content. Requires <code>edit_posts</code>. Also adds the "XOL Hub" WP admin bar dropdown.</div>
+        </div>
+      </div>
+    </div>
+
+    <h4>Editors</h4>
+    <div class="file-grid">
+      <div class="file-card">
+        <div class="file-icon icon-orange">AE</div>
+        <div>
+          <div class="file-name">eol-adventure-editor.php</div>
+          <div class="file-desc">The most complex editor. Manages the full adventure lifecycle: hero banner, metadata (city, duration, people, season, activities), the story sections repeater (per-section places, recipes, rich content, gallery, geo pins, video, cost), FAQ, and publish controls. Also registers the Google Maps settings page and the <code>/place-search</code> and <code>/recipe-search</code> typeahead endpoints used within it.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-blue">PE</div>
+        <div>
+          <div class="file-name">eol-place-editor.php</div>
+          <div class="file-desc">Manages place creation and editing: type selection (primary + additional types via the type picker UI), geo point entry with Google Maps, all amenity toggles (bathroom, showers, laundry, power, water, sewer, potable, dump), video URL, website, phone, notes, and verified status. Registers <code>/place-search</code> for use by the adventure editor.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-green">RE</div>
+        <div>
+          <div class="file-name">eol-recipe-editor.php</div>
+          <div class="file-desc">Full recipe editor: hero image, all timing fields, cuisine/method/category/dietary selects, ingredients repeater, step-by-step instructions with per-step images, nutrition group, notes, intro, and JSON-LD schema preview. Registers <code>/recipe-fields</code> for field choices and <code>/recipe-search</code> for the adventure editor typeahead.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-yellow">CF</div>
+        <div>
+          <div class="file-name">eol-campfire-editor.php</div>
+          <div class="file-desc">Editor for Campfire posts (standard WP posts). Manages the main video URL, hero image, and the CF Entries repeater (multi-entry journal format with title, body, author, visibility toggle, image, and video per entry). Handles category assignment to the correct campfire category slugs.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-pink">GE</div>
+        <div>
+          <div class="file-name">eol-guide-editor.php</div>
+          <div class="file-desc">Editor for Guides — field groups registered programmatically here (not in ACF export). Manages guide content, hero image (600×400 entry + 1200×675 hero sizes), and list data for the hub.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-orange">GR</div>
+        <div>
+          <div class="file-name">eol-gear-editor.php</div>
+          <div class="file-desc">Editor for Gear items — field groups registered programmatically here. Connects gear items to WooCommerce product categories and tags. Registers <code>/product-cats</code> and <code>/product-tags</code> endpoints for the editor dropdowns.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-blue">CE</div>
+        <div>
+          <div class="file-name">eol-collection-editor.php</div>
+          <div class="file-desc">Editor for both Collections and Roadtrips (same CPT, split by <code>collection_type</code>). Manages hero banner, description, and an adventure search/typeahead to build an ordered list of linked adventures. Registers <code>/adventure-search</code> for the typeahead.</div>
+        </div>
+      </div>
+    </div>
+
+    <h4>Front-end Templates</h4>
+    <div class="file-grid">
+      <div class="file-card">
+        <div class="file-icon icon-purple">SA</div>
+        <div>
+          <div class="file-name">single-adventure.php</div>
+          <div class="file-desc">The most complex template. Renders the full story section layout: hero banner + video, adventure metadata sidebar, then a repeating two-column layout for each story section (sticky left info card with place data/amenities/type + right story content column with rich HTML, gallery grids, per-section map, linked recipe card, cost, and video embed).</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-blue">SP</div>
+        <div>
+          <div class="file-name">single-place.php</div>
+          <div class="file-desc">Single place view: Google Map with the place's geo points, primary type badge, additional type pills (above amenities), amenity chips (bathroom, showers, power, etc.), place video, website/phone links, and notes. The map uses the <code>EOL_SinglePlace_Init</code> callback.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-green">SR</div>
+        <div>
+          <div class="file-name">single-recipe.php</div>
+          <div class="file-desc">Recipe single view with JSON-LD schema output (via <code>template-parts/recipe-schema.php</code>), hero image, all timing/serving info, nutrition block, ingredient list, step-by-step instructions with images, recipe notes, and intro content.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-yellow">AA</div>
+        <div>
+          <div class="file-name">archive-adventure.php</div>
+          <div class="file-desc">Adventure archive with Google Map showing all adventure locations, filter bar (activity, vehicle, environment, season, location), and card grid. AJAX filtering via <code>ajax-adventure-filter.php</code>. Map callback: <code>EOL_Adventures_Init</code>.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-purple">AP</div>
+        <div>
+          <div class="file-name">archive-place.php</div>
+          <div class="file-desc">Place archive with Google Map and Advanced Markers. Client-side AND-filter system across all place type categories. Selecting types across different categories (e.g. Campground + Lake) shows only places that are both. "All [Category]" and specific subtypes within the same category are mutually exclusive. Mobile filter sheet included.</div>
+        </div>
+      </div>
+      <div class="file-card">
+        <div class="file-icon icon-green">AR</div>
+        <div>
+          <div class="file-name">archive-recipe.php</div>
+          <div class="file-desc">Recipe archive with client-side filter bar: Category (dropdown), Cuisine (searchable dropdown — 75 options), Cooking Method (dropdown), Prep Time (dropdown with Quick/Medium/Long buckets). OR within a facet, AND across facets. Place-style card design with cuisine label, icon chips (time, servings, method), and excerpt.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11 CAPABILITIES -->
+  <div class="section" id="s11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>User Capabilities (Current)</h2>
+    </div>
+    <p>The site currently has a <strong>two-tier permission model</strong>. No member/subscriber tier exists yet.</p>
+    <div class="cap-grid">
+      <div class="cap-card">
+        <div class="cap-name">edit_posts</div>
+        <div class="cap-who">Any WP editor / author</div>
+        <div class="cap-desc">Access all front-end editors. Create and edit content. Save drafts. Move through the workflow (draft → ready_for_seo → pending). Access the XOL Hub.</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-name">xol_publish</div>
+        <div class="cap-who">Administrators only</div>
+        <div class="cap-desc">Publish and schedule buttons appear in editors. One-click publish from email action links. Granted via <code>user_has_cap</code> filter in <code>functions.php</code>.</div>
+      </div>
+      <div class="cap-card">
+        <div class="cap-name">upload_files</div>
+        <div class="cap-who">Standard WP capability</div>
+        <div class="cap-desc">Required for the image upload REST endpoint permission callback.</div>
+      </div>
+      <div class="cap-card" style="background:rgba(81,41,255,.04);border-color:rgba(81,41,255,.2);">
+        <div class="cap-name" style="color:var(--muted);">member (TBD)</div>
+        <div class="cap-who">Future — to be built</div>
+        <div class="cap-desc">New role for the membership system. Should NOT have <code>edit_posts</code>. Will need its own custom capabilities for UGC (saved places, lists, trip planning, etc.).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 MEMBERSHIP -->
+  <div class="section" id="s12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>Membership — What to Build</h2>
+    </div>
+
+    <h3>New user role</h3>
+    <p>A <code>member</code> role without <code>edit_posts</code> so they can't touch the site's own content, but with custom capabilities for their own user-generated content.</p>
+
+    <h3>Data model options for saved / bookmarked content</h3>
+    <div class="card">
+      <div class="card-title">Option A — User Meta (simplest)</div>
+      Store arrays of post IDs in user meta: <code>_eol_saved_places</code>, <code>_eol_saved_adventures</code>, etc. Simple to implement, works immediately, but hard to query across users and can't have its own fields.
+    </div>
+    <div class="card">
+      <div class="card-title">Option B — Custom CPT (recommended for scale)</div>
+      A <code>user_list</code> or <code>user_collection</code> post type with <code>post_author</code> set to the member's user ID. Queryable, can have its own ACF fields, follows the existing REST + editor pattern, and the hub could eventually show a member's content alongside site content.
+    </div>
+    <div class="card">
+      <div class="card-title">Option C — Membership plugin</div>
+      MemberPress or Paid Memberships Pro have their own saved content APIs. WooCommerce is already active so WooCommerce Subscriptions is also a natural fit if membership is paid.
+    </div>
+
+    <h3>REST pattern to follow</h3>
+    <p>All existing endpoints live in the individual editor PHP files under <code>eol/v1/</code>. New member endpoints should follow the exact same structure — <code>register_rest_route</code>, JSON in/out, sanitize everything field-by-field. Use a new namespace like <code>member/v1/</code> to keep it separate. Permission callbacks should check member-specific capabilities, never <code>edit_posts</code>.</p>
+
+    <h3>Things NOT to break</h3>
+    <div class="callout warn">
+      <div class="callout-icon">⚠</div>
+      <div>
+        <ul style="margin:0;padding-left:16px;">
+          <li><code>edit_posts</code> permission checks in all existing <code>permission_callback</code> functions</li>
+          <li><code>xol_publish</code> capability check — admin-only publish flow</li>
+          <li><code>_eol_linked_places</code> post meta auto-publish trigger (fires when adventure publishes)</li>
+          <li>Custom rewrite rules — <strong>flush permalinks after any new rewrite additions</strong></li>
+          <li><code>eol-types.php</code> must be <code>require_once</code>'d before ACF reads field choices</li>
+          <li><code>place_types_extra</code> is already registered via <code>acf_add_local_field_group()</code> in <code>eol-types.php</code> — do not register it again in the ACF admin UI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:60px;padding-top:28px;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:12px;">
+    Generated from full source review: child theme, all editor PHP files, ACF export · June 30, 2026
+  </div>
+
+</div>
+</body>
+</html>
+ENDDOC
